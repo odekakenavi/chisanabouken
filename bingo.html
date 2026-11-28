@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>年末ビンゴ大会</title>
+<title>ビンゴ大会</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Zen+Maru+Gothic:wght@500;700;900&display=swap">
 <style>
 :root{
@@ -27,6 +27,9 @@ h1{font-family:var(--num);font-weight:400;font-size:clamp(20px,6vw,30px);margin:
 .tools{display:flex;gap:6px}
 .tools button{font:inherit;font-size:11px;font-weight:700;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:99px;padding:5px 9px;cursor:pointer}
 .tools button[aria-pressed="false"]{opacity:.5}
+h1{white-space:nowrap}
+.row #undo{flex:.8}.row button:disabled{opacity:.4;cursor:default}
+@media (max-width:380px){.tools{gap:4px}.tools button{padding:5px 7px;font-size:10px}}
 .top{display:flex;align-items:center;justify-content:space-around;height:var(--th);flex:none}
 .stage{height:100%;flex:1;display:grid;place-items:center;min-width:0}
 .stage svg{height:100%;width:auto;max-width:100%;overflow:visible}
@@ -60,28 +63,55 @@ h1{font-family:var(--num);font-weight:400;font-size:clamp(20px,6vw,30px);margin:
 .cnt b{display:block;font-family:var(--num);font-weight:400;font-size:17px;color:var(--gold)}
 .hist{display:flex;gap:5px;overflow-x:auto;min-height:32px;align-items:center;flex:1;scrollbar-width:none}
 .hist::-webkit-scrollbar{display:none}
-.chip{flex:none;width:30px;height:30px;border-radius:50%;background:var(--bc);position:relative;display:grid;place-items:center;box-shadow:0 2px 3px rgba(0,0,0,.4)}
-.chip::before{content:"";position:absolute;inset:5px;border-radius:50%;background:#fbf7ee}
+.chip{flex:none;width:var(--cs,30px);height:var(--cs,30px);border-radius:50%;background:var(--bc);position:relative;display:grid;place-items:center;box-shadow:0 2px 3px rgba(0,0,0,.4)}
+.chip::before{content:"";position:absolute;inset:calc(var(--cs,30px)*.17);border-radius:50%;background:#fbf7ee}
 .chip::after{content:"";position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle at 30% 25%,rgba(255,255,255,.55),transparent 35%),radial-gradient(circle at 70% 80%,rgba(0,0,0,.3),transparent 60%)}
-.chip span{position:relative;z-index:1;font-family:var(--num);font-size:12px;color:#1c1c1c}
+.chip span{position:relative;z-index:1;line-height:1;font-family:var(--num);font-size:calc(var(--cs,30px)*.4);color:#1c1c1c}
 .chip:first-child{outline:2px solid #fff;outline-offset:1px}
 .none{font-size:12px;opacity:.7}
 .board{flex:1;min-height:0;display:grid;grid-template-columns:24px repeat(15,1fr);grid-auto-rows:1fr;gap:2px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:6px}
-.hd{display:grid;place-items:center;font-family:var(--num);font-size:14px;border-radius:6px}
-.cell{display:grid;place-items:center;font-family:var(--num);font-size:clamp(9px,2.6vw,13px);border-radius:6px;background:var(--cell);color:rgba(255,247,230,.45);transition:background .3s,color .3s,transform .3s}
+.hd{display:grid;place-items:center;line-height:1;font-family:var(--num);font-size:14px;border-radius:6px}
+.cell{display:grid;place-items:center;min-width:0;padding:0;line-height:1;font-family:var(--serif);font-weight:900;font-variant-numeric:tabular-nums;font-size:clamp(10px,3.1vw,14px);border-radius:6px;background:var(--cell);color:rgba(255,247,230,.45);transition:background .3s,color .3s,transform .3s}
 .cell.on{color:var(--c);background:var(--b);transform:scale(1.12);box-shadow:0 0 8px var(--b);position:relative;z-index:1}
 .row{flex:none;display:flex;gap:8px}
 .row button{flex:1;font:inherit;font-weight:900;font-size:13px;padding:9px;border-radius:12px;cursor:pointer;border:1px solid var(--line);color:var(--ink);background:var(--panel)}
+.row button{font-size:12px!important;padding:9px 4px!important}
+.row .reach{background:linear-gradient(180deg,#ffd76a,#e0a020);border-color:#fff0b8;color:#5b0a0a}
+.auto{flex:none;display:flex;align-items:center;gap:8px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:4px 10px}
+#autoBtn{flex:none;min-width:84px;font:inherit;font-weight:900;font-size:12px;padding:7px 8px;border-radius:99px;border:1px solid var(--line);color:var(--ink);background:var(--panel);cursor:pointer}
+#autoBtn[aria-pressed="true"]{background:linear-gradient(180deg,#fff0b8,var(--gold));color:#5b0a0a}
+#ivr{flex:1;min-width:0;accent-color:var(--gold)}
+#ivl{flex:none;width:34px;font-family:var(--num);font-size:13px;text-align:right}
+.ball{cursor:zoom-in}
+#zoom{position:fixed;inset:0;z-index:8;background:rgba(20,0,3,.84);display:none;place-items:center;cursor:zoom-out}
+#zoom.open{display:grid}
+#zoom .ball{--bs:min(86vw,64dvh);visibility:visible;cursor:zoom-out;animation:zin .35s cubic-bezier(.3,1.3,.5,1)}
+#zoom p{position:absolute;bottom:calc(18px + env(safe-area-inset-bottom,0px));margin:0;font-size:13px;opacity:.7}
+@keyframes zin{from{transform:scale(.6);opacity:0}}
 .row .bingo{background:linear-gradient(180deg,#ff6a5a,#d9261b);border-color:#ffb3a8}
 canvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:9}
 .banner{position:fixed;left:0;right:0;top:38%;text-align:center;font-family:var(--num);font-size:clamp(54px,18vw,110px);z-index:10;pointer-events:none;opacity:0;
   background:linear-gradient(180deg,#fff3c4,var(--gold) 55%,var(--gold2));-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 4px 0 #7a0f10) drop-shadow(0 8px 14px rgba(0,0,0,.5))}
 .banner.go{animation:ban 2.6s ease-out}
 @keyframes ban{0%{opacity:0;transform:scale(.2) rotate(-8deg)}15%{opacity:1;transform:scale(1.15) rotate(3deg)}25%{transform:scale(1)}80%{opacity:1}100%{opacity:0;transform:scale(1.1)}}
-@media (min-aspect-ratio:5/4) and (min-width:700px){
-  main{max-width:1180px;display:grid;grid-template-columns:1fr 1.05fr;gap:16px;--th:clamp(160px,42dvh,320px)}
-  .L,.R{display:flex;flex-direction:column;gap:10px;min-height:0}
-  .cell{font-size:clamp(11px,1.7vw,20px)}.hd{font-size:20px}.board{grid-template-columns:34px repeat(15,1fr)}
+@media (orientation:landscape) and (min-width:560px){
+  main{max-width:1800px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);grid-template-rows:auto minmax(0,1fr) auto auto;
+    grid-template-areas:"h hi" "t bo" "g bo" "a r";gap:8px 16px;
+    padding:calc(6px + env(safe-area-inset-top,0px)) max(12px,env(safe-area-inset-right,0px)) calc(6px + env(safe-area-inset-bottom,0px)) max(12px,env(safe-area-inset-left,0px));
+    --th:clamp(100px,min(calc(100dvh - 200px),23vw),640px)}
+  header{grid-area:h}.top{grid-area:t;align-self:center;width:100%}#go{grid-area:g}.auto{grid-area:a}.histwrap{grid-area:hi}.board{grid-area:bo}.row{grid-area:r}
+  h1{font-size:clamp(18px,4.4dvh,56px)}
+  .tools button{font-size:clamp(11px,2.3dvh,20px);padding:4px 8px}
+  .histwrap{--cs:clamp(22px,calc((52vw - 120px)/10),64px)}
+  .hist{overflow:hidden}.chip:nth-child(n+11){display:none}
+  .cnt{font-size:clamp(11px,2dvh,18px)}.cnt b{font-size:clamp(17px,3.4dvh,34px)}
+  #go{width:min(94%,520px);font-size:clamp(18px,4.6dvh,40px);padding:clamp(7px,1.8dvh,20px) 10px}
+  #autoBtn{font-size:clamp(12px,2.3dvh,20px)}#ivl{font-size:clamp(13px,2.4dvh,22px);width:auto;min-width:34px}
+  .board{grid-template-columns:repeat(5,1fr);grid-template-rows:repeat(16,minmax(0,1fr));grid-auto-flow:column;grid-auto-rows:auto;gap:2px 3px}
+  .hd,.cell{font-size:clamp(8px,calc((100dvh - 140px)/16*.8),40px);border-radius:5px}
+  .cell.on{transform:scale(1.06)}
+  .hd,.cell{padding-top:.1em}
+  .row button{font-size:clamp(12px,2.4dvh,22px)!important;padding:clamp(7px,1.4dvh,14px) 4px!important}
 }
 @media (prefers-reduced-motion:reduce){.spin #drum,.spin .stage{animation:none}.ball.show{animation:none}}
 </style>
@@ -90,8 +120,8 @@ canvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index
 <main>
 <div class="L">
 <header>
-  <h1>年末ビンゴ大会</h1>
-  <div class="tools"><button id="snd" aria-pressed="true">🔔 効果音</button><button id="spk" aria-pressed="true">🗣 読み上げ</button></div>
+  <h1>ビンゴ大会</h1>
+  <div class="tools"><button id="snd" aria-pressed="true" aria-label="効果音">🔔 効果音</button><button id="bgm" aria-pressed="false" aria-label="BGM">🎵 BGM</button><button id="spk" aria-pressed="true" aria-label="読み上げ">🗣 読み上げ</button></div>
 </header>
 <div class="top">
   <div class="stage" aria-hidden="true">
@@ -115,6 +145,7 @@ canvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index
   </div>
 </div>
 <button id="go">ガラガラ回す！</button>
+<div class="auto"><button id="autoBtn" aria-pressed="false">▶ 自動</button><input id="ivr" type="range" min="5" max="20" step="1" value="10" aria-label="自動で出す間隔（秒）"><span id="ivl">10秒</span></div>
 <div class="histwrap">
   <div class="cnt"><b id="cnt">0</b>/75</div>
   <div class="hist" id="hist" aria-label="出た順（新しい番号が左）"></div>
@@ -122,9 +153,10 @@ canvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index
 </div>
 <div class="R">
 <div class="board" id="board"></div>
-<div class="row"><button class="bingo" id="bingo">🎉 ビンゴ！お祝い</button><button id="reset">最初からやり直す</button></div>
+<div class="row"><button class="reach" id="reach">✨ リーチ</button><button class="bingo" id="bingo">🎉 ビンゴ！</button><button id="undo" aria-label="ひとつ戻す">↩ 戻す</button><button id="reset">やり直す</button></div>
 </div>
 </main>
+<div id="zoom" aria-label="出た玉を大きく表示"><p>タップで閉じる</p></div>
 <canvas id="cv"></canvas>
 <div class="banner" id="ban">BINGO!</div>
 
@@ -135,7 +167,7 @@ var C=[{b:'#e63b2e',c:'#fff'},{b:'#f2b01e',c:'#3b2300'},{b:'#e4ddc9',c:'#3b1010'
 var UL=[6,9,16,19,61,66,68,69];
 var $=function(i){return document.getElementById(i)};
 var col=function(n){return Math.floor((n-1)/15)};
-var drawn=[],busy=false,sound=true,speak=true;
+var drawn=[],busy=false,sound=true,speak=true,autoOn=false,holdUntil=0,iv=10,nextAt=0;
 try{var s=JSON.parse(localStorage.getItem('bingo75')||'[]');if(Array.isArray(s))drawn=s.filter(function(n){return n>=1&&n<=75})}catch(e){}
 function save(){try{localStorage.setItem('bingo75',JSON.stringify(drawn))}catch(e){}}
 
@@ -151,7 +183,7 @@ function render(){
   var h=$('hist');h.innerHTML='';
   if(!drawn.length){h.innerHTML='<span class="none">出た番号がここに並びます</span>'}
   drawn.slice().reverse().forEach(function(n){var e=document.createElement('div');e.className='chip';e.style.setProperty('--bc',C[col(n)].b);e.innerHTML='<span>'+n+'</span>';h.appendChild(e)});
-  $('go').disabled=busy||drawn.length>=75;
+  $('go').disabled=busy||drawn.length>=75;$('undo').disabled=busy||!drawn.length;
   $('go').textContent=drawn.length>=75?'全部出ました！':'ガラガラ回す！';
 }
 function showBall(n,still){
@@ -159,6 +191,7 @@ function showBall(n,still){
   b.style.setProperty('--bc',C[col(n)].b);$('bl').textContent=L[col(n)];
   var bn=$('bn');bn.textContent=n;bn.style.textDecoration=UL.indexOf(n)>-1?'underline':'none';
   b.classList.remove('show');b.style.animation=still?'none':'';void b.offsetWidth;b.classList.add('show');
+  if($('zoom').classList.contains('open'))renderZoom();
 }
 
 var ac;function A(){if(!ac){var X=window.AudioContext||window.webkitAudioContext;if(!X)return null;ac=new X()}if(ac.state==='suspended')ac.resume();return ac}
@@ -168,6 +201,34 @@ function tone(f,t,d,v,type){var a=A();if(!a||!sound)return;var o=a.createOscilla
 function rattle(){var t=0;for(var i=0;i<30;i++){tone(180+Math.random()*500,t,.05,.07,'triangle');tone(1200+Math.random()*900,t+.01,.02,.025,'square');t+=.045+i*.0035}}
 function ding(){[784,988,1175,1568].forEach(function(f,i){tone(f,i*.09,.5,.12,'sine');tone(f*2,i*.09,.3,.03,'sine')})}
 function fanfare(){[523,659,784,1047,784,1047,1319].forEach(function(f,i){tone(f,i*.14,.45,.12,'triangle');tone(f/2,i*.14,.45,.08,'sine')})}
+
+/* BGM（にぎやかなループ） */
+var bgmOn=false,bgmG=null,bgmT=null,bgmStep=0,bgmNext=0,dkT=null,nbuf=null;
+var CH=[[48,[60,64,67]],[45,[57,60,64]],[41,[57,60,65]],[43,[59,62,67]]];
+var MEL=[[76,0,79,76,81,79,76,72],[72,76,81,0,79,76,72,76],[77,0,81,77,84,81,77,72],[74,79,83,79,86,83,79,74]];
+function mf(m){return 440*Math.pow(2,(m-69)/12)}
+function bn(m,t,d,v,type){var a=ac,o=a.createOscillator(),g=a.createGain();o.type=type;o.frequency.value=mf(m);
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(bgmG);o.start(t);o.stop(t+d+.03)}
+function bsched(){
+  while(bgmNext<ac.currentTime+.35){
+    var t=bgmNext,st=bgmStep%8,bar=Math.floor(bgmStep/8)%4,ch=CH[bar];
+    if(st%2===0){bn(ch[0],t,.3,.2,'triangle');
+      var k=ac.createOscillator(),kg=ac.createGain();k.frequency.setValueAtTime(160,t);k.frequency.exponentialRampToValueAtTime(45,t+.12);
+      kg.gain.setValueAtTime(.35,t);kg.gain.exponentialRampToValueAtTime(.0001,t+.15);k.connect(kg);kg.connect(bgmG);k.start(t);k.stop(t+.18)}
+    else{ch[1].forEach(function(m){bn(m,t,.14,.05,'square')});
+      if(!nbuf){nbuf=ac.createBuffer(1,2205,44100);var d=nbuf.getChannelData(0);for(var i=0;i<d.length;i++)d[i]=Math.random()*2-1}
+      var ns=ac.createBufferSource(),hp=ac.createBiquadFilter(),ng=ac.createGain();ns.buffer=nbuf;hp.type='highpass';hp.frequency.value=7000;
+      ng.gain.setValueAtTime(.12,t);ng.gain.exponentialRampToValueAtTime(.0001,t+.05);ns.connect(hp);hp.connect(ng);ng.connect(bgmG);ns.start(t)}
+    var m=MEL[bar][st];if(m){bn(m,t,.22,.09,'triangle');bn(m+12,t,.15,.025,'sine')}
+    bgmNext+=60/132/2;bgmStep++;
+  }
+}
+function bgmStart(){var a=A();if(!a)return;if(!bgmG){bgmG=a.createGain();bgmG.gain.value=.5;bgmG.connect(a.destination)}
+  clearInterval(bgmT);bgmNext=a.currentTime+.1;bgmStep=0;bgmT=setInterval(bsched,100)}
+function bgmStop(){clearInterval(bgmT);bgmT=null}
+function duck(ms){if(!bgmG)return;var t=ac.currentTime;bgmG.gain.cancelScheduledValues(t);bgmG.gain.setTargetAtTime(.15,t,.08);
+  clearTimeout(dkT);dkT=setTimeout(function(){bgmG.gain.setTargetAtTime(.5,ac.currentTime,.4)},ms)}
+document.addEventListener('visibilitychange',function(){if(document.hidden)bgmStop();else if(bgmOn)bgmStart()});
 
 var cv=$('cv'),cx=cv.getContext('2d'),P=[],run=false,W,H;
 function size(){var k=window.devicePixelRatio||1;W=innerWidth;H=innerHeight;cv.width=W*k;cv.height=H*k;cx.setTransform(k,0,0,k,0,0)}
@@ -183,36 +244,79 @@ function step(){cx.clearRect(0,0,W,H);
   if(P.length)requestAnimationFrame(step);else{run=false;cx.clearRect(0,0,W,H)}}
 
 function say(n){if(!speak||!window.speechSynthesis)return;try{speechSynthesis.cancel();var u=new SpeechSynthesisUtterance(L[col(n)]+'の'+n);u.lang='ja-JP';u.rate=.9;speechSynthesis.speak(u)}catch(e){}}
-$('go').addEventListener('click',function(){
+function draw(){
   if(busy||drawn.length>=75)return;
   var left=[];for(var i=1;i<=75;i++)if(drawn.indexOf(i)<0)left.push(i);
   var n=left[Math.floor(Math.random()*left.length)];
-  busy=true;$('go').disabled=true;$('ball').classList.remove('show');
+  duck(3300);keepAwake();busy=true;$('go').disabled=true;$('ball').classList.remove('show');
   document.body.classList.add('spin');rattle();
   setTimeout(function(){
     document.body.classList.remove('spin');
     drawn.push(n);save();showBall(n);ding();
     setTimeout(function(){var r=$('ball').getBoundingClientRect();burst(70,r.left+r.width/2,r.top+r.height/2,9,4);say(n)},650);
-    busy=false;render();
-    if(drawn.length>=75)setTimeout(celebrate,1200);
+    busy=false;render();nextAt=Date.now()+iv*1000;
+    if(drawn.length>=75){stopAuto();setTimeout(celebrate,1200)}
   },1900);
-});
+}
+$('go').addEventListener('click',draw);
 
+var wl=null;
+function keepAwake(){try{if(navigator.wakeLock&&!wl)navigator.wakeLock.request('screen').then(function(l){wl=l;l.addEventListener('release',function(){wl=null})}).catch(function(){})}catch(e){}}
+document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible'&&drawn.length)keepAwake()});
+$('undo').addEventListener('click',function(){
+  if(busy||!drawn.length)return;
+  drawn.pop();save();render();nextAt=Date.now()+iv*1000;
+  if(drawn.length)showBall(drawn[drawn.length-1],true);else{$('ball').classList.remove('show');$('empty').style.display=''}
+  try{window.speechSynthesis&&speechSynthesis.cancel()}catch(e){}
+});
 function celebrate(){
-  fanfare();var b=$('ban');b.classList.remove('go');void b.offsetWidth;b.classList.add('go');
+  duck(4200);fanfare();var b=$('ban');b.textContent='BINGO!';b.classList.remove('go');void b.offsetWidth;b.classList.add('go');
   for(var i=0;i<7;i++)(function(i){setTimeout(function(){burst(90,innerWidth*(.12+Math.random()*.76),innerHeight*(.18+Math.random()*.35),10,3)},i*320)})(i);
 }
-$('bingo').addEventListener('click',celebrate);
+$('bingo').addEventListener('click',function(){holdAuto(4500);celebrate()});
+$('reach').addEventListener('click',function(){
+  holdAuto(2800);duck(2800);var b=$('ban');b.textContent='REACH!';b.classList.remove('go');void b.offsetWidth;b.classList.add('go');
+  [392,494,587,740].forEach(function(f,i){tone(f,i*.11,.2,.12,'square');tone(f*2,i*.11,.2,.04,'sine')});
+  tone(988,.5,.9,.12,'triangle');tone(1319,.5,.9,.07,'sine');
+  burst(60,innerWidth/2,innerHeight*.42,8,3);
+});
+/* 玉の拡大 */
+var Z=$('zoom');
+function renderZoom(){var o=Z.querySelector('.ball');if(o)o.remove();var c=$('ball').cloneNode(true);c.removeAttribute('id');
+  [].forEach.call(c.querySelectorAll('[id]'),function(e){e.removeAttribute('id')});c.style.animation='';c.classList.add('show');Z.appendChild(c)}
+$('ball').addEventListener('click',function(){if(this.classList.contains('show')){renderZoom();Z.classList.add('open')}});
+Z.addEventListener('click',function(){Z.classList.remove('open')});
+document.addEventListener('keydown',function(e){if(e.key==='Escape')Z.classList.remove('open')});
+/* 自動モード */
+var AB=$('autoBtn');
+function holdAuto(ms){if(autoOn){holdUntil=Date.now()+ms;nextAt=Math.max(nextAt,holdUntil+1000)}}
+function stopAuto(){autoOn=false;AB.setAttribute('aria-pressed','false');AB.textContent='▶ 自動'}
+AB.addEventListener('click',function(){
+  if(autoOn){stopAuto();return}
+  if(drawn.length>=75)return;
+  autoOn=true;AB.setAttribute('aria-pressed','true');nextAt=0;
+});
+$('ivr').addEventListener('input',function(){iv=+this.value;$('ivl').textContent=iv+'秒';if(autoOn&&!busy)nextAt=Date.now()+iv*1000});
+setInterval(function(){
+  if(!autoOn)return;
+  if(busy||Date.now()<holdUntil){AB.textContent='⏸ 自動 …';return}
+  var left=Math.ceil((nextAt-Date.now())/1000);
+  if(left<=0){AB.textContent='⏸ 自動 …';draw()}else AB.textContent='⏸ 自動 '+left;
+},250);
 
 function tog(id,get,set){$(id).addEventListener('click',function(){var v=!get();set(v);this.setAttribute('aria-pressed',v);if(!v&&id==='spk'&&window.speechSynthesis)speechSynthesis.cancel()})}
+tog('bgm',function(){return bgmOn},function(v){bgmOn=v;if(v)bgmStart();else bgmStop()});
+if(document.documentElement.requestFullscreen){var fb=document.createElement('button');fb.textContent='⛶';fb.setAttribute('aria-label','全画面');
+  fb.addEventListener('click',function(){if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen().catch(function(){})});
+  document.querySelector('.tools').appendChild(fb)}
 tog('snd',function(){return sound},function(v){sound=v});
 tog('spk',function(){return speak},function(v){speak=v});
 
 var rt;$('reset').addEventListener('click',function(){
   var b=this;
-  if(b.dataset.arm){clearTimeout(rt);delete b.dataset.arm;b.textContent='最初からやり直す';drawn=[];save();busy=false;
+  if(b.dataset.arm){clearTimeout(rt);delete b.dataset.arm;b.textContent='やり直す';drawn=[];save();busy=false;stopAuto();Z.classList.remove('open');
     $('ball').classList.remove('show');$('empty').style.display='';render();return}
-  b.dataset.arm=1;b.textContent='もう一度押すとリセット';rt=setTimeout(function(){delete b.dataset.arm;b.textContent='最初からやり直す'},3000)});
+  b.dataset.arm=1;b.textContent='もう一度押す';rt=setTimeout(function(){delete b.dataset.arm;b.textContent='やり直す'},3000)});
 
 if(drawn.length)showBall(drawn[drawn.length-1],true);
 render();
