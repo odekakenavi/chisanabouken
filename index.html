@@ -1003,6 +1003,29 @@
   .shopitem.worn{outline:3px solid #7AC36A;}
   .shopitem.poor{opacity:.55;}
 
+
+  /* ハンバーガーメニュー */
+  #hamb{display:none;position:fixed;z-index:70;top:calc(env(safe-area-inset-top,0px) + 10px);right:max(14px,calc(50vw - 306px));
+    width:42px;height:42px;border:none;border-radius:999px;background:var(--white);box-shadow:0 3px 0 rgba(0,0,0,.1);cursor:pointer;padding:0}
+  #hamb span{position:absolute;left:11px;right:11px;height:3px;border-radius:2px;background:var(--ink);transition:transform .25s,opacity .2s}
+  #hamb span:nth-child(1){top:14px}#hamb span:nth-child(2){top:20px}#hamb span:nth-child(3){top:26px}
+  #hamb.open span:nth-child(1){transform:translateY(6px) rotate(45deg)}
+  #hamb.open span:nth-child(2){opacity:0}
+  #hamb.open span:nth-child(3){transform:translateY(-6px) rotate(-45deg)}
+  body:has(#screen-profile.active) #hamb,body:has(#screen-home.active) #hamb{display:block}
+  #screen-home.active .topbar{padding-right:52px}
+  #hmenu{position:fixed;z-index:69;top:calc(env(safe-area-inset-top,0px) + 58px);right:max(14px,calc(50vw - 306px));width:min(260px,calc(100vw - 28px));
+    background:var(--white);border-radius:20px;padding:8px;box-shadow:0 10px 28px rgba(62,50,40,.28);display:none;flex-direction:column;gap:6px}
+  #hmenu.open{display:flex;animation:hmpop .18s ease-out}
+  @keyframes hmpop{from{opacity:0;transform:translateY(-8px) scale(.96)}}
+  #hmenu .hmi{display:flex;align-items:center;gap:12px;padding:13px 14px;border-radius:14px;border:none;background:var(--sand);
+    font:inherit;font-size:17px;font-weight:800;color:var(--ink);text-decoration:none;cursor:pointer;text-align:left}
+  #hmenu .hmi.cur{background:var(--sun)}
+  #hmenu .hmi:active{transform:translateY(2px)}
+  #hmenu .hmi .e{font-size:26px}
+  #hmenu .hmi small{display:block;font-size:12px;font-weight:700;color:var(--ink-soft)}
+  #hmask{position:fixed;inset:0;z-index:68;display:none}
+  #hmask.open{display:block}
 </style>
 </head>
 <body>
@@ -1013,6 +1036,13 @@
   <button id="btnSound" aria-label="こうかおん">🔊</button>
   <button id="btnBgm" class="soundbtn2" aria-label="おんがく">🎵</button>
   <div id="fx"></div>
+  <button id="hamb" aria-label="メニュー" aria-expanded="false" aria-controls="hmenu"><span></span><span></span><span></span></button>
+  <div id="hmask"></div>
+  <nav id="hmenu" aria-label="あそびをえらぶ">
+    <button class="hmi cur" id="hmAdv"><span class="e">🌈</span><span>ちいさなぼうけん<small>いま あそんでいます</small></span></button>
+    <a class="hmi" id="hmBingo" href="#" target="_blank" rel="noopener"><span class="e">🎊</span><span>ビンゴ<small>ガラガラで ビンゴたいかい</small></span></a>
+  </nav>
+
 
   <!-- 1. プロフィール選択 -->
   <section class="screen active" id="screen-profile">
@@ -8129,6 +8159,20 @@ document.getElementById("btnTeamClaim").addEventListener("click", function(){
 initProfileNames();
 showScreen("screen-profile");
 
+})();
+</script>
+<script>
+/* ビンゴのURL（公開したビンゴページのURLに差し替えられます） */
+var BINGO_URL="https://claude.ai/artifact/PC1w3FeUKUB7UrQNtYDxgq";
+(function(){
+  var b=document.getElementById("hamb"),m=document.getElementById("hmenu"),k=document.getElementById("hmask");
+  document.getElementById("hmBingo").href=BINGO_URL;
+  function set(o){b.classList.toggle("open",o);m.classList.toggle("open",o);k.classList.toggle("open",o);b.setAttribute("aria-expanded",o)}
+  b.addEventListener("click",function(){set(!m.classList.contains("open"))});
+  k.addEventListener("click",function(){set(false)});
+  document.getElementById("hmAdv").addEventListener("click",function(){set(false)});
+  document.getElementById("hmBingo").addEventListener("click",function(){set(false)});
+  document.addEventListener("keydown",function(e){if(e.key==="Escape")set(false)});
 })();
 </script>
 </body>
