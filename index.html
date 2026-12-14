@@ -1027,6 +1027,18 @@
   #hmask{position:fixed;inset:0;z-index:68;display:none}
   #hmask.open{display:block}
 </style>
+<style>
+  /* 文字の選択・長押しメニュー・ドラッグを無効化（入力欄は除く） */
+  html,body,*{
+    -webkit-user-select:none !important; user-select:none !important;
+    -webkit-touch-callout:none !important;
+    -webkit-user-drag:none;
+  }
+  input,textarea{-webkit-user-select:text !important; user-select:text !important; -webkit-touch-callout:default !important;}
+  ::selection{background:transparent;}
+  input::selection,textarea::selection{background:rgba(255,204,77,.5);}
+  img,svg,canvas{-webkit-user-drag:none; user-drag:none;}
+</style>
 </head>
 <body>
 <div id="app">
@@ -1041,6 +1053,7 @@
   <nav id="hmenu" aria-label="あそびをえらぶ">
     <button class="hmi cur" id="hmAdv"><span class="e">🌈</span><span>ちいさなぼうけん<small>いま あそんでいます</small></span></button>
     <a class="hmi" id="hmBingo" href="#" target="_blank" rel="noopener"><span class="e">🎊</span><span>ビンゴ<small>ガラガラで ビンゴたいかい</small></span></a>
+    <a class="hmi" id="hmKao" href="kao.html" target="_blank" rel="noopener"><span class="e">🙂</span><span>かおパーツ<small>どんな かおに なるかな？</small></span></a>
   </nav>
 
 
@@ -8172,7 +8185,19 @@ var BINGO_URL="bingo.html";
   k.addEventListener("click",function(){set(false)});
   document.getElementById("hmAdv").addEventListener("click",function(){set(false)});
   document.getElementById("hmBingo").addEventListener("click",function(){set(false)});
+  document.getElementById("hmKao").addEventListener("click",function(){set(false)});
   document.addEventListener("keydown",function(e){if(e.key==="Escape")set(false)});
+})();
+</script>
+<script>
+(function(){
+  function isField(t){ return t && t.closest && t.closest("input,textarea"); }
+  ["selectstart","contextmenu","dragstart","copy","cut"].forEach(function(e){
+    document.addEventListener(e, function(ev){ if(!isField(ev.target)) ev.preventDefault(); }, true);
+  });
+  document.addEventListener("dblclick", function(ev){
+    if(!isField(ev.target)){ ev.preventDefault(); var sel=window.getSelection&&window.getSelection(); if(sel) sel.removeAllRanges(); }
+  }, true);
 })();
 </script>
 </body>
